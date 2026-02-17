@@ -1,4 +1,3 @@
-import asyncio
 import pytest
 from nodes.node import Node
 from bus.message import Message
