@@ -38,3 +38,4 @@ class Node:
         Stop processing loop.
         """
         self._running = False
+

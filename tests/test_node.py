@@ -19,3 +19,4 @@ async def test_node_receives_message():
 
     assert received.source == "Controller"
     assert received.destination == "Node1"
+
