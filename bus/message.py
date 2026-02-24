@@ -32,7 +32,3 @@ class Message(BaseModel):
         if not value or not value.strip():
             raise ValueError("Source and destination must not be empty")
         return value
-
-    model_config = {
-        "use_enum_values": True
-    }

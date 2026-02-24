@@ -18,9 +18,7 @@ async def test_message_routing():
     )
 
     await controller.send(msg)
-
-    received = await node1.inbox.get()
-
+    _, _, received = await node1.inbox.get()
     assert received.payload == "Ping"
     assert received.destination == "Node1"
 
