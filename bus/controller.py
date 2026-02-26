@@ -1,3 +1,4 @@
+import asyncio
 from typing import Dict
 from nodes.node import Node
 from bus.message import Message
@@ -6,21 +7,47 @@ from bus.message import Message
 class BusController:
     def __init__(self):
         self.nodes: Dict[str, Node] = {}
+        self._schedule_queue: asyncio.PriorityQueue = asyncio.PriorityQueue()
+        self.dispatch_log = []
+        self._running = False
 
     def register_node(self, node: Node) -> None:
-        """
-        Register a node with the bus.
-        """
         self.nodes[node.name] = node
 
     async def send(self, message: Message) -> None:
         """
-        Route message to the appropriate destination node.
+        Add message to global scheduling queue.
         """
-        destination_node = self.nodes.get(message.destination)
+        await self._schedule_queue.put(
+            (message.priority.value, message.timestamp.timestamp(), message)
+        )
 
-        if not destination_node:
-            raise ValueError(f"Destination node '{message.destination}' not found.")
+    async def start_scheduler(self) -> None:
+        """
+        Global deterministic dispatch loop.
+        """
+        self._running = True
+        while self._running:
+            _, _, message = await self._schedule_queue.get()
 
-        await destination_node.receive(message)
+            destination_node = self.nodes.get(message.destination)
+            if not destination_node:
+                raise ValueError(
+                    f"Destination node '{message.destination}' not found."
+                )
+
+            # Log dispatch
+            self.dispatch_log.append({
+                "message_id": message.message_id,
+                "source": message.source,
+                "destination": message.destination,
+                "priority": message.priority.name,
+                "timestamp": message.timestamp.isoformat(),
+            })
+
+            await destination_node.receive(message)
+            self._schedule_queue.task_done()
+
+    def stop(self) -> None:
+        self._running = False
     

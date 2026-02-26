@@ -20,6 +20,7 @@ async def main():
     task1 = asyncio.create_task(node1.process_messages())
     task2 = asyncio.create_task(node2.process_messages())
 
+    scheduler_task = asyncio.create_task(controller.start_scheduler())
     # Send messages
     msg1 = Message(
         source="Controller",
@@ -48,6 +49,9 @@ async def main():
     # Cancel background tasks
     task1.cancel()
     task2.cancel()
+
+    controller.stop()
+    scheduler_task.cancel()
 
 
 if __name__ == "__main__":
