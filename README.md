@@ -1,5 +1,7 @@
 # Deterministic Message Bus
 
+[![CI](https://github.com/RakshithaR96/deterministic-message-bus/actions/workflows/ci.yml/badge.svg)](https://github.com/RakshithaR96/deterministic-message-bus/actions/workflows/ci.yml)
+
 A distributed message bus simulator that explores **deterministic communication, async message processing, and structured message routing** using Python and `asyncio`.
 
 The project models how multiple nodes communicate through a central controller while maintaining **predictable execution order and structured communication contracts**.
