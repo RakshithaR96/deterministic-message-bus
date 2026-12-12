@@ -22,6 +22,27 @@ class BusController:
             (message.priority.value, message.timestamp.timestamp(), message)
         )
 
+    async def replay(self, log):
+        """
+        Replay dispatch log deterministically.
+        """
+        for entry in log:
+            destination_node = self.nodes.get(entry["destination"])
+
+            if not destination_node:
+                raise ValueError(
+                    f"Destination node '{entry['destination']}' not found during replay."
+                )
+
+            message = Message(
+                message_id=entry["message_id"],
+                source=entry["source"],
+                destination=entry["destination"],
+                payload="REPLAY",
+            )
+
+            await destination_node.receive(message)
+
     async def start_scheduler(self) -> None:
         """
         Global deterministic dispatch loop.

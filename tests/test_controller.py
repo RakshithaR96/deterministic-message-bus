@@ -94,3 +94,34 @@ async def test_dispatch_logging():
 
     controller.stop()
     scheduler_task.cancel()
+
+@pytest.mark.asyncio
+async def test_replay():
+    controller = BusController()
+    node = Node("Node1")
+
+    controller.register_node(node)
+
+    scheduler_task = asyncio.create_task(controller.start_scheduler())
+
+    msg = Message(
+        source="Controller",
+        destination="Node1",
+        payload="Hello"
+    )
+
+    await controller.send(msg)
+
+    await asyncio.sleep(0.1)
+
+    log = controller.dispatch_log.copy()
+
+    controller.stop()
+    scheduler_task.cancel()
+
+    # replay
+    await controller.replay(log)
+
+    _, _, replayed = await node.inbox.get()
+
+    assert replayed.destination == "Node1"
